@@ -1,0 +1,19 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+instance/
+
+# Local databases and personal expense records
+*.db
+*.sqlite
+*.sqlite3
+
+# Test cache
+.pytest_cache/
+
+# Task submission files (submit separately to the internship portal)
+Daily_Expense_Tracker_Task_3_Report.docx
+PORTAL_DESCRIPTION.txt

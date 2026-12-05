@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple daily expense tracker with budget and expense management.">
+    <title>Daily Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <section class="panel budget-panel" aria-labelledby="budgetHeading">
+            <h2 id="budgetHeading">SET DAILY BUDGET</h2>
+            <label for="budgetInput">Daily budget (₹)</label>
+            <input type="number" id="budgetInput" min="0.01" step="0.01" placeholder="Enter daily budget">
+            <button type="button" id="setBudgetBtn" class="green-btn">Set Budget</button>
+        </section>
+
+        <section class="panel expense-panel" aria-labelledby="expenseHeading">
+            <h2 id="expenseHeading">ADD EXPENSE</h2>
+            <label for="categoryInput">Category</label>
+            <input type="text" id="categoryInput" maxlength="80" placeholder="e.g. Food, Travel">
+            <label for="amountInput">Amount (₹)</label>
+            <input type="number" id="amountInput" min="0.01" step="0.01" placeholder="Enter amount">
+            <label for="noteInput">Note (optional)</label>
+            <input type="text" id="noteInput" maxlength="300" placeholder="Add a short note">
+            <button type="button" id="addExpenseBtn" class="green-btn">Add Expense</button>
+        </section>
+
+        <section class="panel expenses-today-panel" aria-live="polite">
+            <h3>Expenses today: <span id="expensesTodayAmount">₹ 0.00</span></h3>
+        </section>
+
+        <div class="right-panel">
+            <section class="panel daily-summary-panel" aria-labelledby="summaryHeading">
+                <h2 id="summaryHeading">DAILY SUMMARY</h2>
+                <div id="dailySummary" aria-live="polite">
+                    <p>Date: <span id="summaryDate">—</span></p>
+                    <p>Total spent today: ₹ <span id="summarySpent">0.00</span></p>
+                    <p>Daily limit: ₹ <span id="summaryBudget">0.00</span></p>
+                    <p>Remaining: ₹ <span id="summaryRemaining">0.00</span></p>
+                    <button type="button" id="refreshSummaryBtn" class="blue-btn">Refresh Summary</button>
+                </div>
+            </section>
+
+            <section class="panel recent-expenses-panel" aria-labelledby="recentHeading">
+                <h2 id="recentHeading">RECENT EXPENSES</h2>
+                <label class="visually-hidden" for="recentExpensesList">Recent expenses</label>
+                <textarea id="recentExpensesList" readonly></textarea>
+
+                <div class="recent-expenses-buttons">
+                    <button type="button" id="viewAllBtn" class="blue-btn">View All</button>
+                    <button type="button" id="deleteBtn" class="red-btn">Delete by ID</button>
+                </div>
+
+                <div id="allExpensesSection" hidden>
+                    <h3>ALL EXPENSES</h3>
+                    <div class="expense-search">
+                        <h3>SEARCH EXPENSES</h3>
+                        <label for="searchCategoryInput">Search by category</label>
+                        <input type="text" id="searchCategoryInput" maxlength="80" placeholder="Enter category">
+                        <label for="searchDateInput">Filter by date</label>
+                        <input type="date" id="searchDateInput">
+                        <button type="button" id="searchExpensesBtn" class="blue-btn">Search</button>
+                        <button type="button" id="clearSearchBtn" class="red-btn">Clear</button>
+                    </div>
+                    <div id="allExpensesList" aria-live="polite"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
