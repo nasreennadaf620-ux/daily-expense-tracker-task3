@@ -17,3 +17,6 @@ instance/
 # Task submission files (submit separately to the internship portal)
 Daily_Expense_Tracker_Task_3_Report.docx
 PORTAL_DESCRIPTION.txt
+# Local database backups
+database_backups/
+*.db
