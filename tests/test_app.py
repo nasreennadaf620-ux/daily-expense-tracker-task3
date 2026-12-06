@@ -1,3 +1,4 @@
+
 """Backend tests; all tests use temporary SQLite files."""
 
 import sqlite3
@@ -15,7 +16,9 @@ class ExpenseTrackerTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.database_path = Path(self.temp_dir.name) / "test_expenses.sqlite"
-        self.database_path_patch = patch.object(database, "DATABASE_PATH", self.database_path)
+        self.database_path_patch = patch.object(
+            database, "DATABASE_PATH", self.database_path
+        )
         self.database_path_patch.start()
         database.initialize_db()
 
@@ -68,10 +71,14 @@ class ExpenseTrackerTests(unittest.TestCase):
                 response = self.add_expense("Food", value)
                 self.assertEqual(response.status_code, 400)
 
-        response = self.client.post("/add_expense", json={"category": "  ", "amount": 10})
+        response = self.client.post(
+            "/add_expense", json={"category": "  ", "amount": 10}
+        )
         self.assertEqual(response.status_code, 400)
 
-        response = self.client.post("/add_expense", json={"category": "x" * 81, "amount": 10})
+        response = self.client.post(
+            "/add_expense", json={"category": "x" * 81, "amount": 10}
+        )
         self.assertEqual(response.status_code, 400)
 
         response = self.client.post("/add_expense", json={
@@ -137,7 +144,9 @@ class ExpenseTrackerTests(unittest.TestCase):
         with patch.object(database, "DATABASE_PATH", legacy_path):
             database.initialize_db()
             connection = sqlite3.connect(legacy_path)
-            columns = [row[1] for row in connection.execute("PRAGMA table_info(budgets)")]
+            columns = [
+                row[1] for row in connection.execute("PRAGMA table_info(budgets)")
+            ]
             saved_row = connection.execute(
                 "SELECT budget_date, amount FROM budgets"
             ).fetchone()
@@ -147,10 +156,6 @@ class ExpenseTrackerTests(unittest.TestCase):
         self.assertNotIn("month", columns)
         self.assertEqual(saved_row, ("2026-12-04", 500.0))
 
-
-
-
-
     def test_health_check(self):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
@@ -158,5 +163,23 @@ class ExpenseTrackerTests(unittest.TestCase):
         result = response.get_json()
         self.assertEqual(result["status"], "healthy")
         self.assertEqual(result["database"], "connected")
+
+    def test_security_headers(self):
+        response = self.client.get("/")
+
+        self.assertEqual(
+            response.headers.get("X-Content-Type-Options"),
+            "nosniff"
+        )
+        self.assertEqual(
+            response.headers.get("X-Frame-Options"),
+            "SAMEORIGIN"
+        )
+        self.assertEqual(
+            response.headers.get("Referrer-Policy"),
+            "strict-origin-when-cross-origin"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
