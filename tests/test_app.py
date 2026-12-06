@@ -148,5 +148,15 @@ class ExpenseTrackerTests(unittest.TestCase):
         self.assertEqual(saved_row, ("2026-12-04", 500.0))
 
 
+
+
+
+    def test_health_check(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+
+        result = response.get_json()
+        self.assertEqual(result["status"], "healthy")
+        self.assertEqual(result["database"], "connected")
 if __name__ == "__main__":
     unittest.main()
