@@ -320,6 +320,13 @@ def health_check():
             "database": "disconnected"
         }), 503
 
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
 if __name__ == "__main__":
     # Debug mode is disabled to avoid exposing the interactive debugger.
     app.run(debug=False)
