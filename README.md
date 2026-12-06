@@ -96,3 +96,4 @@ The project files are original project-specific code prepared for this learning 
 ## Architecture and evidence
 
 See `architecture_diagram.png` and the `screenshots/` folder for the architecture and captured project evidence. The database file is intentionally excluded from this source package; it is created automatically when the app first runs. Do not publish personal expense records.
+Temporary staging rollback test
