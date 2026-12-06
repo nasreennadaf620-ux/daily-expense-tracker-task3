@@ -1,0 +1,43 @@
+name: Production and Staging Health Monitor
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check production and staging health
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          import urllib.request
+
+          urls = {
+              "Production": "https://daily-expense-tracker-task3.onrender.com/health",
+              "Staging": "https://daily-expense-tracker-staging.onrender.com/health"
+          }
+
+          for name, url in urls.items():
+              for attempt in range(3):
+                  try:
+                      request = urllib.request.Request(url)
+                      with urllib.request.urlopen(request, timeout=120) as response:
+                          data = json.loads(response.read())
+
+                      if data.get("status") != "healthy" or data.get("database") != "connected":
+                          raise RuntimeError(f"Unhealthy response: {data}")
+
+                      print(f"{name}: Healthy - database connected")
+                      break
+
+                  except Exception as error:
+                      if attempt == 2:
+                          raise RuntimeError(f"{name} health check failed: {error}")
+                      print(f"{name}: Check failed, retrying...")
+                      time.sleep(15)
+          PY
