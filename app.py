@@ -1,48 +1,44 @@
+
 """Flask application for a personal daily expense tracker."""
 
 import math
 import sqlite3
 from datetime import date, datetime, timedelta
 
+import psycopg
 from flask import Flask, jsonify, render_template, request
 
-from database import get_db_connection, initialize_db
+from database import get_db_connection, initialize_db, using_postgres
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1 MB JSON request limit
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
 
 initialize_db()
 
 
-@app.route("/")
-def home():
-    return render_template("index.html")
+def _sql(query):
+    """Use the correct parameter placeholder for the selected database."""
+    return query.replace("?", "%s") if using_postgres() else query
 
 
 def _request_data():
-    """Return a JSON object, or an empty object for invalid/non-object JSON."""
     data = request.get_json(silent=True)
     return data if isinstance(data, dict) else {}
 
 
 def _positive_finite_number(value):
-    """Convert a value to a positive finite float, otherwise return None."""
     if value is None or isinstance(value, bool):
         return None
-
     try:
         number = float(value)
     except (TypeError, ValueError, OverflowError):
         return None
-
     if not math.isfinite(number) or number <= 0:
         return None
-
     return number
 
 
 def _validated_expense_fields(data):
-    """Validate and normalize expense category, amount and note fields."""
     category_value = data.get("category", "")
     note_value = data.get("note", "")
 
@@ -72,6 +68,10 @@ def _validated_expense_fields(data):
     return {"category": category, "amount": amount, "note": note}, None
 
 
+def _is_database_error(error):
+    return isinstance(error, (sqlite3.Error, psycopg.Error))
+
+
 def _database_error(action):
     app.logger.exception("Database error while attempting to %s", action)
     return jsonify({
@@ -80,31 +80,32 @@ def _database_error(action):
     }), 500
 
 
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
 @app.route("/set_budget", methods=["POST"])
 def set_budget():
-    data = _request_data()
-    budget = _positive_finite_number(data.get("budget"))
-
+    budget = _positive_finite_number(_request_data().get("budget"))
     if budget is None:
         return jsonify({
             "success": False,
             "message": "Please enter a valid positive budget."
         }), 400
 
-    today = date.today().isoformat()
-
     try:
         with get_db_connection() as connection:
             connection.execute(
-                """
-                INSERT INTO budgets (budget_date, amount)
-                VALUES (?, ?)
-                ON CONFLICT(budget_date)
-                DO UPDATE SET amount = excluded.amount
-                """,
-                (today, budget),
+                _sql("""
+                    INSERT INTO budgets (budget_date, amount)
+                    VALUES (?, ?)
+                    ON CONFLICT(budget_date)
+                    DO UPDATE SET amount = excluded.amount
+                """),
+                (date.today().isoformat(), budget),
             )
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("save the daily budget")
 
     return jsonify({
@@ -125,13 +126,13 @@ def add_expense():
     try:
         with get_db_connection() as connection:
             connection.execute(
-                """
-                INSERT INTO expenses (category, amount, note, date)
-                VALUES (?, ?, ?, ?)
-                """,
+                _sql("""
+                    INSERT INTO expenses (category, amount, note, date)
+                    VALUES (?, ?, ?, ?)
+                """),
                 (fields["category"], fields["amount"], fields["note"], created_at),
             )
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("add an expense")
 
     return jsonify({
@@ -150,30 +151,30 @@ def summary():
     try:
         with get_db_connection() as connection:
             budget_row = connection.execute(
-                "SELECT amount FROM budgets WHERE budget_date = ?",
+                _sql("SELECT amount FROM budgets WHERE budget_date = ?"),
                 (today_text,),
             ).fetchone()
 
             total_row = connection.execute(
-                """
-                SELECT COALESCE(SUM(amount), 0) AS total
-                FROM expenses
-                WHERE date >= ? AND date < ?
-                """,
+                _sql("""
+                    SELECT COALESCE(SUM(amount), 0) AS total
+                    FROM expenses
+                    WHERE date >= ? AND date < ?
+                """),
                 (start_of_day, start_of_next_day),
             ).fetchone()
 
             recent_expenses = connection.execute(
-                """
-                SELECT id, category, amount, note, date
-                FROM expenses
-                WHERE date >= ? AND date < ?
-                ORDER BY date DESC, id DESC
-                LIMIT 10
-                """,
+                _sql("""
+                    SELECT id, category, amount, note, date
+                    FROM expenses
+                    WHERE date >= ? AND date < ?
+                    ORDER BY date DESC, id DESC
+                    LIMIT 10
+                """),
                 (start_of_day, start_of_next_day),
             ).fetchall()
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("load the daily summary")
 
     daily_budget = float(budget_row["amount"]) if budget_row else 0.0
@@ -219,7 +220,10 @@ def all_expenses():
             .replace("%", "\\%")
             .replace("_", "\\_")
         )
-        conditions.append("category LIKE ? ESCAPE '\\' COLLATE NOCASE")
+        if using_postgres():
+            conditions.append("category ILIKE ? ESCAPE '\\'")
+        else:
+            conditions.append("category LIKE ? ESCAPE '\\' COLLATE NOCASE")
         parameters.append(f"%{escaped_category}%")
 
     if expense_date:
@@ -235,8 +239,8 @@ def all_expenses():
 
     try:
         with get_db_connection() as connection:
-            expenses = connection.execute(query, parameters).fetchall()
-    except sqlite3.Error:
+            expenses = connection.execute(_sql(query), parameters).fetchall()
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("load expenses")
 
     return jsonify({
@@ -255,15 +259,15 @@ def edit_expense(expense_id):
     try:
         with get_db_connection() as connection:
             cursor = connection.execute(
-                """
-                UPDATE expenses
-                SET category = ?, amount = ?, note = ?
-                WHERE id = ?
-                """,
+                _sql("""
+                    UPDATE expenses
+                    SET category = ?, amount = ?, note = ?
+                    WHERE id = ?
+                """),
                 (fields["category"], fields["amount"], fields["note"], expense_id),
             )
             updated = cursor.rowcount
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("update an expense")
 
     if updated == 0:
@@ -283,11 +287,11 @@ def delete_expense(expense_id):
     try:
         with get_db_connection() as connection:
             cursor = connection.execute(
-                "DELETE FROM expenses WHERE id = ?",
+                _sql("DELETE FROM expenses WHERE id = ?"),
                 (expense_id,),
             )
             deleted = cursor.rowcount
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return _database_error("delete an expense")
 
     if deleted == 0:
@@ -302,23 +306,21 @@ def delete_expense(expense_id):
     })
 
 
-
 @app.route("/health", methods=["GET"])
 def health_check():
     try:
         with get_db_connection() as connection:
             connection.execute("SELECT 1").fetchone()
-
         return jsonify({
             "status": "healthy",
             "database": "connected"
         }), 200
-
-    except sqlite3.Error:
+    except (sqlite3.Error, psycopg.Error):
         return jsonify({
             "status": "unhealthy",
             "database": "disconnected"
         }), 503
+
 
 @app.after_request
 def add_security_headers(response):
@@ -327,6 +329,6 @@ def add_security_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
 
+
 if __name__ == "__main__":
-    # Debug mode is disabled to avoid exposing the interactive debugger.
     app.run(debug=False)
