@@ -1,36 +1,56 @@
 
 # Database Backup Strategy
 
-## Local SQLite Backup
+## 1. Local SQLite Backup
 
-The project includes a Python script named `backup_database.py` to create a copy of the local SQLite database.
+The project includes `backup_database.py` to create a local copy of the SQLite database.
 
-Run the script using:
+Run:
 
 ```bash
 python backup_database.py
 ```
 
-The script creates a timestamped backup inside the `database_backups` folder.
+Choose option 1 to create a timestamped SQLite backup inside the `database_backups` folder.
 
-## Backup Protection
+## 2. Neon PostgreSQL Backup
 
-The `.gitignore` file excludes the database backup folder and SQLite database files. This prevents local database files and backups from being accidentally uploaded to GitHub.
+The backup script also supports exporting data from the Neon PostgreSQL database.
 
-## Production Environment Limitation
+Choose option 2 and provide the database connection string when prompted.
 
-The application is deployed on Render's Free Web Service plan. Its filesystem is temporary, so SQLite data stored on the service may be lost when the service restarts, redeploys, or spins down.
+The script exports the following tables into a timestamped JSON file:
 
-The local backup script does not automatically back up the production database.
+- Expenses
+- Daily budgets
 
-## Future Improvement
+The exported file is stored in the `database_backups` folder.
 
-For reliable production data protection, the application should use a persistent database service with a scheduled backup process and tested recovery procedure.
+## 3. Backup Verification
 
-## Current Status
+The PostgreSQL export was tested using the staging database.
 
-- Local SQLite backup script: Implemented and tested.
-- Backup folder exclusion from Git: Verified.
-- Automatic production database backups: Not configured.
-- Production data recovery: Requires a persistent database and backup solution.
+The generated JSON file was checked and contained expense records and budget records.
+
+## 4. Backup File Protection
+
+The `.gitignore` file excludes the `database_backups` folder and SQLite database files.
+
+Database connection strings must be kept private and must not be committed to GitHub.
+
+## 5. Production Environment
+
+The application uses Neon PostgreSQL for persistent database storage.
+
+The PostgreSQL backup script currently performs a manual JSON data export. It does not provide automatic scheduled backups or a complete database restoration procedure.
+
+## 6. Current Status
+
+- Local SQLite backup: Implemented and tested.
+- Neon PostgreSQL JSON export: Implemented and tested on staging.
+- Backup file contents: Verified.
+- Backup folder exclusion from Git: Configured.
+- Automatic scheduled backups: Not configured.
+- Complete database restoration: Not yet implemented.
+- Production backup recovery: Not yet tested.
 
