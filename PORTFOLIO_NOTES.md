@@ -1,27 +1,70 @@
-# Portfolio and GitHub Notes
+# Daily Expense Tracker – Portfolio Notes
 
-## Suggested project title
-Daily Expense Tracker | Flask, SQLite, HTML, CSS and JavaScript
+## Project Overview
 
-## Suggested portfolio summary
-A local web application for recording daily expenses, setting a daily budget, reviewing spending totals, and searching saved records. Built with HTML, CSS and JavaScript, a Flask backend, and SQLite storage.
+The Daily Expense Tracker is a web application developed to record daily expenses, manage budgets, and understand spending patterns.
 
-## Before publishing
+It demonstrates the use of frontend development, Python backend programming, database management, testing, and cloud deployment.
 
-1. Create a new public GitHub repository named `daily-expense-tracker`.
-2. Add the project source files, `README.md`, `requirements.txt`, docs and tests.
-3. Do not commit `expense_tracker.db`, local test data, `__pycache__`, virtual environments or personal information. The supplied `.gitignore` excludes the database and common local files.
-4. Add actual screenshots from the final locally tested version to a `screenshots/` folder and link them in the README if desired.
-5. Run the automated tests and manually verify the app before describing those checks as passed.
-6. Follow the institution's policy for disclosing AI assistance. Do not claim mentor approval unless it has been received.
+## Technology Stack
 
-## Repository checklist
+- Python
+- Flask
+- HTML, CSS, JavaScript
+- SQLite for local development
+- PostgreSQL using Neon for hosted environments
+- Gunicorn
+- Render
+- Git and GitHub
+- GitHub Actions
 
-- [ ] Repository created
-- [ ] Source code committed
-- [ ] README and setup instructions included
-- [ ] Database file excluded
-- [ ] Screenshots added
-- [ ] Automated tests run successfully
-- [ ] Manual browser checks completed
-- [ ] Repository URL copied for the internship portal
+## Main Features
+
+- Set and update daily budgets.
+- Add, edit, and delete expenses.
+- Organize expenses by category.
+- Filter records by category and date.
+- View total spending and remaining budget.
+- Store data in a database.
+- Check application and database health.
+
+## Deployment
+
+**Production application:**  
+https://daily-expense-tracker-task3.onrender.com/
+
+**Staging application:**  
+https://daily-expense-tracker-staging.onrender.com/
+
+**Source code:**  
+https://github.com/nasreennadaf620-ux/daily-expense-tracker-task3
+
+The production and staging environments are hosted separately on Render and use separate Neon PostgreSQL database branches.
+
+## Testing
+
+The project includes 10 local automated unit tests. Staging and production were also checked for important expense and budget operations.
+
+Basic performance checks and a staging rollback test were performed.
+
+## Learning Outcomes
+
+Through this project, the following areas were practised:
+
+- Building a web application with Flask.
+- Connecting an application to SQLite and PostgreSQL.
+- Performing database operations.
+- Testing application functionality.
+- Deploying an application to a hosting platform.
+- Using GitHub Actions for automated testing and health checks.
+- Understanding staging, production, backups, and rollback procedures.
+
+## Current Limitations
+
+- User authentication and authorization are not implemented.
+- Automated backup scheduling is not configured.
+- Full database restoration has not been tested.
+- Production rollback has not been tested.
+- Detailed infrastructure monitoring is limited.
+
+This project is intended for educational and portfolio purposes.
