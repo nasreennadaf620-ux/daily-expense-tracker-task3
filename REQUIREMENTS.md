@@ -1,34 +1,78 @@
-# Software Requirements
+# Software Requirements Specification
 
-## User and operating environment
+## 1. Project Overview
 
-The application is designed for one person using a modern web browser on a computer or mobile-sized screen. The backend runs locally with Python and Flask; records are stored in a local SQLite file.
+The Daily Expense Tracker is a web-based application designed to record daily expenses, manage budgets, and review spending information.
 
-## Functional requirements
+## 2. Functional Requirements
 
-| ID | Requirement |
+The application should allow users to:
+
+1. Set a daily spending budget.
+2. Add expenses with a category, amount, date, and note.
+3. View recorded expenses.
+4. Edit existing expense records.
+5. Delete expense records.
+6. View total expenses and spending summaries.
+7. Calculate the remaining daily budget.
+8. Filter expenses by category and date.
+9. Check application and database health through a health endpoint.
+
+## 3. Non-Functional Requirements
+
+### Performance
+- The application should respond to normal user requests within a reasonable time.
+- Database queries should support efficient expense retrieval and filtering.
+
+### Reliability
+- Expense and budget records should persist in the configured database.
+- The hosted application should provide a health endpoint for monitoring.
+
+### Security
+- Validate user-submitted data.
+- Use parameterized database queries.
+- Store database credentials in environment variables.
+- Apply security-related HTTP response headers.
+
+### Maintainability
+- Keep application logic, database operations, frontend files, and tests organized.
+- Document installation, deployment, and backup procedures.
+
+## 4. Technology Requirements
+
+| Component | Technology |
 |---|---|
-| FR01 | The user can set or update a daily budget for the current date. |
-| FR02 | The user can add an expense with a category, positive amount and optional note. |
-| FR03 | The application calculates today's total spending. |
-| FR04 | The application shows today's budget and the remaining amount. |
-| FR05 | The user can view recent expenses and all saved expenses. |
-| FR06 | The user can search expenses by category. |
-| FR07 | The user can filter expenses by date. |
-| FR08 | The user can edit an existing expense. |
-| FR09 | The user can delete an existing expense after confirmation. |
-| FR10 | The application retains data in SQLite when the browser is closed or the server is restarted. |
+| Programming language | Python |
+| Backend framework | Flask |
+| Frontend | HTML, CSS, JavaScript |
+| Local database | SQLite |
+| Hosted database | PostgreSQL (Neon) |
+| Web server | Gunicorn |
+| Hosting platform | Render |
+| Version control | Git and GitHub |
+| Automation | GitHub Actions |
 
-## Non-functional requirements
+## 5. Environment Requirements
 
-- **Usability:** labels, prompts and validation messages should make the main tasks understandable.
-- **Responsiveness:** the interface should remain usable on narrower screens.
-- **Data integrity:** amounts must be positive and finite; required category text must not be blank.
-- **Reliability:** database connections must be closed after each operation; failed writes must roll back.
-- **Security basics:** use parameterized SQL statements, server-side input validation and text-safe DOM rendering.
-- **Maintainability:** keep the frontend, backend, database helper and documentation in separate files.
-- **Portability:** use a local SQLite database and declare the Flask dependency in `requirements.txt`.
+### Local Development
+- Python 3.13 or compatible version.
+- Required packages listed in `requirements.txt`.
+- SQLite database support.
+- A modern web browser.
 
-## Constraints
+### Hosted Deployment
+- Render application services.
+- Neon PostgreSQL database.
+- A configured `DATABASE_URL` environment variable for each hosted environment.
 
-This is a local single-user learning project. It does not implement authentication, hosted multi-user access, encrypted cloud storage or integration with financial institutions.
+## 6. Project Constraints and Limitations
+
+- The current application is designed as a single-user educational project.
+- User authentication and authorization are not implemented.
+- The application should not be treated as a secure private financial service.
+- PostgreSQL backups are manual data exports; automated backup scheduling and full restoration testing are not implemented.
+- Detailed infrastructure monitoring is limited.
+
+## 7. Expected Outcome
+
+The completed application should provide a working interface for managing daily expenses and budgets, storing records in the configured database, and displaying useful spending summaries.
